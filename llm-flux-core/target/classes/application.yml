@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: llm-flux-core
+
+  # 数据库配置 (后面有了 Docker MySQL 再填)
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/llm_flux?useSSL=false&serverTimezone=UTC
+    username: root
+    password: password
+
+  # Redis 配置
+  data:
+    redis:
+      host: 103.73.161.246
+      port: 6379
+      database: 0
+      password: 123456
+
+  # 网关路由配置 (MVP 核心)
+  cloud:
+    gateway:
+      routes:
+        - id: openai_route
+          # 匹配规则: 如果请求路径是 /v1/chat/completions
+          uri: https://api.openai.com
+          predicates:
+            - Path=/v1/**
+          filters:
+          # 这里以后会加我们自定义的过滤器
+          # - name: QuotaCheck
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.http.server.reactive: DEBUG
